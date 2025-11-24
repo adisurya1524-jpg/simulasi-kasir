@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Toko Mini Kelas 4 (v3)</title>
+    <!-- Memuat Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style tambahan untuk tombol agar lebih menarik */
+        .btn {
+            @apply px-4 py-2 rounded-lg shadow-md transition-all duration-200 ease-in-out;
+        }
+        .btn-primary {
+            @apply bg-blue-500 text-white hover:bg-blue-600;
+        }
+        .btn-secondary {
+            @apply bg-green-500 text-white hover:bg-green-600;
+        }
+        .btn-danger {
+            @apply bg-red-500 text-white hover:bg-red-600;
+        }
+        .product-card {
+            @apply bg-white p-4 rounded-xl shadow-lg border border-gray-200 flex flex-col items-center justify-between;
+        }
+        .product-emoji {
+            @apply text-6xl mb-2;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header Toko -->
+        <header class="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 text-white text-center">
+            <h1 class="text-4xl font-bold">Selamat Datang di Toko Mini Ceria!</h1>
+            <p class="text-lg mt-2">Ayo belajar berhitung sambil berbelanja!</p>
+        </header>
+
+        <main class="flex flex-col md:flex-row p-4 md:p-8 gap-8">
+
+            <!-- Bagian Kiri: Daftar Produk -->
+            <section class="w-full md:w-2/3">
+                <!-- BARU: Tombol Acak Harga ditambahkan di sini -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-semibold text-gray-800">Barang Dagangan</h2>
+                    <button id="randomize-prices-button" class="btn btn-primary flex items-center gap-2">
+                        <span class="text-xl">🔄</span> Acak Harga
+                    </button>
+                </div>
+                <div id="product-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Produk akan dimasukkan oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- Bagian Kanan: Keranjang & Pembayaran -->
+            <aside class="w-full md:w-1/3 bg-blue-50 p-6 rounded-xl shadow-inner">
+                <h2 class="text-3xl font-semibold mb-6 text-gray-800">Keranjang Belanja</h2>
+                
+                <!-- Bagian Bandingkan Harga (DIPINDAHKAN KE ATAS) -->
+                <div class="mb-6 bg-gray-200 p-4 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Bandingkan Harga</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="compare-select-1" class="block text-sm font-medium text-gray-700">Barang 1:</label>
+                            <select id="compare-select-1" class="w-full p-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></select>
+                        </div>
+                        <div>
+                            <label for="compare-select-2" class="block text-sm font-medium text-gray-700">Barang 2:</label>
+                            <select id="compare-select-2" class="w-full p-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></select>
+                        </div>
+                        <button id="compare-button" class="btn btn-primary w-full">Bandingkan!</button>
+                        <div id="compare-result" class="mt-3 text-center min-h-[50px] pt-2">
+                            <!-- Hasil perbandingan akan muncul di sini -->
+                        </div>
+                    </div>
+                </div>
+                <!-- Akhir Bagian Bandingkan Harga -->
+
+                <!-- Daftar item di keranjang -->
+                <div id="cart-items" class="mb-4 min-h-[100px] border-b-2 border-gray-300 pb-4">
+                    <p class="text-gray-500 italic">Keranjang masih kosong...</p>
+                </div>
+
+                <!-- Rincian Belanja (Sudah Disederhanakan) -->
+                <div class="mb-6 space-y-2">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">Total Belanja:</h3>
+                        <p id="final-price" class="text-4xl font-bold text-blue-600">Rp 0</p>
+                    </div>
+                </div>
+
+                <!-- Bagian Pembayaran -->
+                <div>
+                    <label for="payment-amount" class="block text-lg font-medium text-gray-700 mb-2">Masukkan Uang Kamu (Rp):</label>
+                    <!-- MODIFIKASI: type="text" untuk format, inputmode="numeric" untuk keyboard HP -->
+                    <input type="text" inputmode="numeric" id="payment-amount" placeholder="Contoh: 50.000" class="w-full p-3 rounded-lg border-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-lg">
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="mt-6 space-y-3">
+                    <button id="pay-button" class="btn btn-secondary w-full text-lg font-bold">Bayar Sekarang</button>
+                    <button id="reset-button" class="btn btn-danger w-full text-lg">Mulai Lagi</button>
+                </div>
+
+                <!-- Bagian Bandingkan Harga (DIPINDAHKAN KE BAWAH) -->
+                <!-- BLOK INI DIHAPUS DARI SINI -->
+                <!-- Akhir Bagian Bandingkan Harga -->
+
+                <!-- Pesan Feedback (Sekarang di paling bawah) -->
+                <div id="message-box" class="mt-6 p-4 rounded-lg text-center font-medium text-lg hidden">
+                    <!-- Pesan akan muncul di sini -->
+                </div>
+            </aside>
+
+        </main>
+    </div>
+
+    <script>
+        // --- DATA PRODUK ---
+        // (HARGA NOVEL/BUKU CERITA SUDAH DISESUAIKAN MAKS 50.000)
+        const products = [
+            { id: 1, name: 'Pensil 2B', price: 3000, emoji: '✏️' },
+            { id: 2, name: 'Penghapus', price: 2000, emoji: '🧼' },
+            { id: 3, name: 'Penggaris 30cm', price: 5000, emoji: '📏' },
+            { id: 4, name: 'Buku Tulis (Isi 38)', price: 7000, emoji: '📓' },
+            // MODIFIKASI: Harga diubah jadi maks 50.000
+            { id: 5, name: 'Novel Petualangan', price: 48000, emoji: '📚' },
+            { id: 6, name: 'Buku Cerita Bergambar', price: 45000, emoji: '🖼️' },
+            { id: 7, name: 'Novel Fantasi', price: 50000, emoji: '📖' },
+            { id: 8, name: 'Crayon Set (12)', price: 35000, emoji: '🖍️' },
+            { id: 9, name: 'Spidol (Set 12)', price: 45000, emoji: '🌈' },
+            // --- PERUBAHAN DI SINI ---
+            { id: 10, name: 'Pulpen', price: 4000, emoji: '🖊️' },
+            { id: 11, name: 'Correction Pen', price: 6000, emoji: '🩹' },
+            // --- AKHIR PERUBAHAN ---
+            { id: 12, name: 'Tempat Pensil', price: 25000, emoji: '👝' },
+            { id: 13, name: 'Rautan', price: 4000, emoji: '⚙️' },
+            // MODIFIKASI: Emoji diubah agar tidak sama dengan Cat Air
+            { id: 14, name: 'Buku Gambar A4', price: 12000, emoji: '🗒️' },
+            { id: 15, name: 'Lem Kertas', price: 3000, emoji: '🧴' },
+            // BARU: 5 Item ditambahkan
+            { id: 16, name: 'Cat Air (Set)', price: 30000, emoji: '🎨' },
+            { id: 17, name: 'Kuas Lukis (Set)', price: 18000, emoji: '🖌️' },
+            // --- PERUBAHAN DI SINI ---
+            { id: 18, name: 'Pensil Warna', price: 15000, emoji: '🖍️' },
+            // --- AKHIR PERUBAHAN ---
+            { id: 19, name: 'Gunting', price: 6000, emoji: '✂️' },
+            { id: 20, name: 'Kalkulator', price: 40000, emoji: '🧮' }
+        ];
+
+        // --- STATE APLIKASI ---
+        let cart = [];
+
+        // --- ELEMEN DOM ---
+        const productListEl = document.getElementById('product-list');
+        const cartItemsEl = document.getElementById('cart-items');
+        const finalPriceEl = document.getElementById('final-price');
+        
+        const paymentAmountEl = document.getElementById('payment-amount');
+        const payButton = document.getElementById('pay-button');
+        const resetButton = document.getElementById('reset-button');
+        const messageBox = document.getElementById('message-box');
+
+        // Elemen DOM untuk perbandingan
+        const compareSelect1El = document.getElementById('compare-select-1');
+        const compareSelect2El = document.getElementById('compare-select-2');
+        const compareButtonEl = document.getElementById('compare-button');
+        const compareResultEl = document.getElementById('compare-result');
+        
+        // BARU: Elemen DOM untuk Acak Harga
+        const randomizePricesButton = document.getElementById('randomize-prices-button');
+
+        // --- FUNGSI ---
+
+        /**
+         * Mengubah angka menjadi format mata uang Rupiah (Contoh: 5000 -> "Rp 5.000")
+         */
+        function formatCurrency(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        /**
+         * BARU: Memformat input uang dengan titik pemisah ribuan saat diketik
+         */
+        function formatInput(e) {
+            let value = e.target.value;
+            // Hapus semua karakter non-digit
+            let num = value.replace(/[^\d]/g, '');
+            
+            if (num.length === 0) {
+                e.target.value = '';
+                return;
+            }
+            
+            // Format ke string 'id-ID' (misal: "10.000")
+            const formattedValue = new Intl.NumberFormat('id-ID').format(Number(num));
+            
+            // Set nilai input ke nilai yang diformat
+            e.target.value = formattedValue;
+        }
+
+        /**
+         * Menampilkan semua produk dari 'products' ke halaman HTML
+         */
+        function renderProducts() {
+            productListEl.innerHTML = ''; // Kosongkan dulu daftarnya
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-emoji">${product.emoji}</div>
+                    <h3 class="text-lg font-semibold text-center">${product.name}</h3>
+                    <p class="text-gray-700 font-medium">${formatCurrency(product.price)}</p>
+                    <button class="btn btn-primary mt-3" onclick="addToCart(${product.id})">
+                        + Keranjang
+                    </button>
+                `;
+                productListEl.appendChild(productCard);
+            });
+        }
+
+        /**
+         * Menampilkan semua isi keranjang belanja ('cart') ke halaman HTML
+         */
+        function renderCart() {
+            cartItemsEl.innerHTML = ''; 
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<p class="text-gray-500 italic">Keranjang masih kosong...</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    subtotal += item.price;
+                    const cartItemEl = document.createElement('div');
+                    cartItemEl.className = 'flex justify-between items-center mb-2';
+                    cartItemEl.innerHTML = `
+                        <span class="font-medium">${item.name} (${formatCurrency(item.price)})</span>
+                        <button class="text-red-500 hover:text-red-700 font-bold" onclick="removeFromCart(${index})">
+                            X
+                        </button>
+                    `;
+                    cartItemsEl.appendChild(cartItemEl);
+                });
+            }
+            
+            const finalTotal = subtotal;
+            finalPriceEl.textContent = formatCurrency(finalTotal);
+        }
+
+        /**
+         * Fungsi untuk menambahkan produk ke keranjang ('cart')
+         */
+        window.addToCart = function(productId) {
+            const productToAdd = products.find(p => p.id === productId);
+            if (productToAdd) {
+                cart.push(productToAdd);
+                renderCart();
+                hideMessage();
+            }
+        }
+
+        /**
+         * Fungsi untuk menghapus item dari keranjang
+         */
+        window.removeFromCart = function(cartIndex) {
+            cart.splice(cartIndex, 1);
+            renderCart();
+            hideMessage();
+        }
+
+        /**
+         * Fungsi untuk menangani proses pembayaran
+         */
+        function handlePayment() {
+            // 1. Hitung total harga
+            const finalTotal = cart.reduce((total, item) => total + item.price, 0);
+            
+            // 2. Ambil jumlah uang yang dibayarkan
+            // MODIFIKASI: Hapus titik (misal: "50.000" -> 50000) sebelum konversi ke Angka
+            const paymentAmountStr = paymentAmountEl.value;
+            const paymentAmount = Number(paymentAmountStr.replace(/\./g, ''));
+
+            // 3. Validasi
+            if (cart.length === 0) {
+                showMessage('Keranjang belanja kamu masih kosong!', 'error');
+                return;
+            }
+            // Validasi jika input bukan angka (setelah hapus titik)
+            if (isNaN(paymentAmount) || paymentAmount <= 0) {
+                 showMessage('Masukkan jumlah uang yang benar!', 'error');
+                 return;
+            }
+            
+            if (paymentAmount < finalTotal) {
+                // Uang tidak cukup
+                const neededMore = finalTotal - paymentAmount;
+                showMessage(`<strong>Maaf, Uang Kamu Kurang!</strong><br>
+                             Total belanja kamu adalah: ${formatCurrency(finalTotal)}<br>
+                             Uang yang kamu bayarkan: ${formatCurrency(paymentAmount)}<br>
+                             Kamu masih butuh uang sebanyak: <strong>${formatCurrency(neededMore)}</strong>`, 'error');
+            } else {
+                // Uang cukup (atau pas)
+                const change = paymentAmount - finalTotal;
+                let calculationHtml = `
+                    <div class="text-left w-full sm:w-3/4 mx-auto mt-2 p-2 bg-white rounded shadow">
+                        <span class="block text-gray-700"> ${formatCurrency(paymentAmount)} (Uang Kamu)</span>
+                        <span class="block text-gray-700">- ${formatCurrency(finalTotal)} (Total Belanja)</span>
+                        <hr class="my-1 border-gray-400">
+                        <strong class="block text-blue-600">= ${formatCurrency(change)} (Kembalian)</strong>
+                    </div>`;
+                
+                showMessage(`<strong>Pembayaran Berhasil!</strong><br>
+                             Ini cara menghitung kembalianmu:
+                             ${calculationHtml}`, 'success');
+                
+                payButton.disabled = true;
+                payButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        /**
+         * Fungsi untuk mereset semua simulasi ke awal
+         */
+        function resetSimulation() {
+            cart = [];
+            paymentAmountEl.value = '';
+            renderCart();
+            hideMessage();
+            
+            // Reset bagian perbandingan
+            compareSelect1El.value = '';
+            compareSelect2El.value = '';
+            compareResultEl.innerHTML = '';
+            
+            payButton.disabled = false;
+            payButton.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        /**
+         * Menampilkan pesan di kotak pesan
+         */
+        function showMessage(text, type) {
+            messageBox.innerHTML = text;
+            messageBox.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+            if (type === 'success') {
+                messageBox.classList.add('bg-green-100', 'text-green-800');
+            } else if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-800');
+            }
+            
+            messageBox.classList.remove('hidden');
+        }
+
+        /**
+         * Menyembunyikan kotak pesan
+         */
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+            messageBox.innerHTML = '';
+        }
+
+        // --- FUNGSI-FUNGSI PERBANDINGAN ---
+
+        /**
+         * Mengisi dropdown untuk perbandingan harga dengan semua produk
+         */
+        function populateCompareSelects() {
+            const defaultOption = '<option value="">-- Pilih Barang --</option>';
+            compareSelect1El.innerHTML = defaultOption;
+            compareSelect2El.innerHTML = defaultOption;
+
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} (${formatCurrency(product.price)})`;
+                
+                compareSelect1El.appendChild(option.cloneNode(true));
+                compareSelect2El.appendChild(option);
+            });
+        }
+
+        /**
+         * Menjalankan perbandingan harga antara dua item yang dipilih
+         */
+        function handleCompare() {
+            const id1 = Number(compareSelect1El.value);
+            const id2 = Number(compareSelect2El.value);
+
+            if (!id1 || !id2) {
+                compareResultEl.innerHTML = '<p class="text-red-600 font-medium">Silakan pilih dua barang untuk dibandingkan.</p>';
+                return;
+            }
+            if (id1 === id2) {
+                compareResultEl.innerHTML = '<p class="text-blue-600 font-medium">Kamu memilih barang yang sama.</p>';
+                return;
+            }
+
+            const product1 = products.find(p => p.id === id1);
+            const product2 = products.find(p => p.id === id2);
+
+            let resultHtml = `
+                <div class="p-3 bg-white rounded shadow-inner text-left text-sm">
+                    <p><strong>${product1.name}</strong>: ${formatCurrency(product1.price)}</p>
+                    <p><strong>${product2.name}</strong>: ${formatCurrency(product2.price)}</p>
+                    <hr class="my-2">
+            `;
+            
+            if (product1.price < product2.price) {
+                resultHtml += `<p class="font-semibold text-green-700">${product1.name} lebih murah!</p>`;
+            } else if (product2.price < product1.price) {
+                resultHtml += `<p class="font-semibold text-green-700">${product2.name} lebih murah!</p>`;
+            } else {
+                resultHtml += `<p class="font-semibold text-gray-700">Harganya sama!</p>`;
+            }
+            
+            resultHtml += '</div>';
+            compareResultEl.innerHTML = resultHtml;
+        }
+
+        // --- FUNGSI BARU UNTUK ACAK HARGA ---
+
+        /**
+         * BARU: Mengacak harga semua produk
+         */
+        function randomizePrices() {
+            products.forEach(product => {
+                // Ambil harga asli sebagai patokan
+                const basePrice = product.originalPrice; 
+                
+                // Variasi acak antara -30% dan +30%
+                const variation = (Math.random() - 0.5) * 0.6; // (misal: -0.3 sampai +0.3)
+                let newPrice = basePrice * (1 + variation);
+
+                // Batas minimum harga adalah 1.000
+                newPrice = Math.max(1000, newPrice);
+                
+                // Bulatkan ke 500 rupiah terdekat
+                newPrice = Math.round(newPrice / 500) * 500;
+                
+                // Terapkan batas maks 50.000 untuk item non-alat tulis (ID 5, 6, 7)
+                if (product.id === 5 || product.id === 6 || product.id === 7) {
+                    newPrice = Math.min(50000, newPrice); // Batasi maks 50.000
+                }
+                
+                product.price = newPrice;
+            });
+            
+            // Render ulang semua yang terdampak oleh perubahan harga
+            renderProducts();
+            populateCompareSelects();
+            
+            // Kosongkan keranjang dan reset simulasi
+            resetSimulation();
+            
+            // Beri pesan bahwa harga sudah diacak
+            showMessage('Harga telah diacak! Silakan belanja lagi.', 'success');
+        }
+
+
+        // --- EVENT LISTENERS ---
+        payButton.addEventListener('click', handlePayment);
+        resetButton.addEventListener('click', resetSimulation);
+        compareButtonEl.addEventListener('click', handleCompare);
+        
+        // BARU: Listener untuk format input uang
+        paymentAmountEl.addEventListener('input', formatInput);
+        
+        // BARU: Listener untuk tombol acak harga
+        randomizePricesButton.addEventListener('click', randomizePrices);
+        
+        // --- INISIALISASI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // BARU: Simpan harga asli saat pertama kali dimuat
+            products.forEach(p => {
+                p.originalPrice = p.price; 
+            });
+            
+            renderProducts();
+            populateCompareSelects();
+        });
+
+    </script>
+</body>
+</html>
+
